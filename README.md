@@ -66,6 +66,12 @@ v0.1.0 — Checkpoint 2 Interactive Prototype
 - Node.js 20.9 or later
 - npm
 
+### Clone the Repository
+
+Open a terminal and run:
+
+    git clone https://github.com/alexnic99/DCTS.git
+
 ### Install Dependencies
 
 From the project root, run:
