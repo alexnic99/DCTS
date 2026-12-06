@@ -1,68 +1,244 @@
-import Image from "next/image";
+
+"use client";
+
+import { assessments, student } from "../data/mockData";
+
+import {
+  getProgress,
+  getStatus,
+  getStanding,
+  getHighestLevel,
+  getPoints,
+  getRemaining,
+} from "../lib/grading";
+
+import {
+  useResults,
+  getStudentCompetencies,
+} from "../lib/results";
 
 export default function Home() {
+  const results = useResults();
+
+  const competencies = getStudentCompetencies(
+    student.id,
+    results
+  );
+
+  const progress = getProgress(competencies);
+  const standing = getStanding(competencies);
+
+  const nextOpportunity = competencies
+    .filter((c) => getRemaining(c) > 0)
+    .flatMap((c) =>
+      assessments
+        .filter((a) =>
+          a.allocations.some(
+            (allocation) =>
+              allocation.competencyId === c.id &&
+              allocation.points.A > 0 &&
+              !results.some(
+                (result) =>
+                  result.studentId === student.id &&
+                  result.assessmentId === a.id &&
+                  result.competencyId === c.id &&
+                  result.level === "A"
+              )
+          )
+        )
+        .map((a) => ({
+          competency: c,
+          assessment: a,
+          remaining: getRemaining(c),
+        }))
+    )
+    .sort((a, b) => a.remaining - b.remaining)[0];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <h1 className="logo">DCTS.</h1>
+
+        <p className="sidebar-label">STUDENT WORKSPACE</p>
+
+        <nav aria-label="Main navigation">
+          <a href="#overview" className="nav-active">
+            Overview
+          </a>
+          <a href="/competencies">Competencies</a>
+          <a href="/assessments">Assessments</a>
+          <a href="/professor">
+            Switch to professor view
+          </a>
+        </nav>
+
+        <div className="course-info">
+          <p className="sidebar-label">YOUR COURSE</p>
+          <strong>DIGT 4103</strong>
+          <p>User Interface Development</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      </aside>
+
+      <main className="main-content" id="overview">
+        <header className="topbar">
+          <span>DIGT 4103 / Overview</span>
+          <span>{student.name} · Student view · Demo data</span>
+        </header>
+
+        <h2 className="page-title">
+          Your progress, at a glance.
+        </h2>
+
+        <p className="subtitle">
+          See where you stand, what is left, and which
+          assessments can help.
+        </p>
+
+        <section className="summary-grid" aria-label="Progress summary">
+          <div className="card">
+            <p>Current standing</p>
+            <strong className="metric">{standing}</strong>
+            <small>Based on mock grading rules</small>
+          </div>
+
+          <div className="card">
+            <p>Standards at A level</p>
+            <strong className="metric">
+              {progress.completedStandards} / {progress.totalStandards}
+            </strong>
+            <small>
+              {progress.totalStandards - progress.completedStandards}
+              {" "}standards still below A
+            </small>
+          </div>
+
+          <div className="card">
+            <p>A-level requirements</p>
+            <strong className="metric">{progress.remaining}</strong>
+            <small>Demonstrations remaining</small>
+          </div>
+
+          <div className="card">
+            <p>Upcoming assessments</p>
+            <strong className="metric">{assessments.length}</strong>
+            <small>Opportunities to progress</small>
+          </div>
+        </section>
+
+        <section className="highlight-grid" aria-label="Progress and next steps">
+          <div className="progress-card">
+            <small>YOUR A-LEVEL TARGET</small>
+
+            <h2>{progress.percentage}% of demonstrations complete</h2>
+
+            <p>
+              {progress.completed} of {progress.required}
+              {" "}A-level demonstrations recorded
+            </p>
+
+            <progress
+              value={progress.completed}
+              max={progress.required}
+              aria-label="A-level demonstration progress"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+            <p>
+              {progress.remaining} more demonstrations
+              to reach your target.
+            </p>
+          </div>
+
+          <div className="next-step-card">
+            <small>YOUR NEXT STEP</small>
+
+            {progress.remaining === 0 ? (
+              <>
+                <h3>A-level target complete</h3>
+                <p>
+                  All A-level competency requirements
+                  have been achieved.
+                </p>
+              </>
+            ) : nextOpportunity ? (
+              <>
+                <h3>
+                  {nextOpportunity.remaining === 1
+                    ? "One more"
+                    : `${nextOpportunity.remaining} more`}
+                  {" "}for {nextOpportunity.competency.name}
+                </h3>
+
+                <p>
+                  {nextOpportunity.assessment.name} is an
+                  opportunity to demonstrate this standard.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3>Review remaining requirements</h3>
+                <p>
+                  No unrecorded A-level assessment
+                  opportunities remain. Contact your
+                  professor for guidance.
+                </p>
+              </>
+            )}
+
+            <a className="action-button" href="#assessments">
+              View assessments →
+            </a>
+          </div>
+        </section>
+
+        <section id="competencies">
+          <h2 className="section-title">Your competencies</h2>
+
+          <div className="competency-grid">
+            {competencies.map((competency) => (
+              <article className="card" key={competency.id}>
+                <small className="status">
+                  {competency.id} · {getStatus(competency)}
+                </small>
+
+                <h3>{competency.name}</h3>
+
+                <p>
+                  Level {getHighestLevel(competency)} ·
+                  {" "}{Math.min(
+                    getPoints(competency, "A"),
+                    competency.required
+                  )} /
+                  {" "}{competency.required} A-level demos
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="assessments" className="card assessment-card">
+          <h2 className="section-title">
+            Upcoming assessment opportunities
+          </h2>
+
+          {assessments.map((assessment) => (
+            <div className="assessment-row" key={assessment.id}>
+              <strong>{assessment.name}</strong>
+
+              <span>
+                {assessment.standards
+                  .map((id) =>
+                    competencies.find((c) => c.id === id)?.name
+                  )
+                  .join(" · ")}
+              </span>
+            </div>
+          ))}
+        </section>
+
+        <footer>
+          Illustrative data only. Course grading thresholds
+          must be confirmed.
+        </footer>
       </main>
     </div>
   );

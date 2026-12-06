@@ -1,26 +1,846 @@
-@import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --navy: #10213d;
+  --blue: #2563eb;
+  --background: #f5f8fc;
+  --secondary: #52647c;
+  --white: #ffffff;
+  --lime: #84cc16;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
   background: var(--background);
-  color: var(--foreground);
+  color: var(--navy);
   font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 4px;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--navy);
+  color: white;
+  padding: 28px 20px;
+}
+
+.logo {
+  font-size: 28px;
+  margin: 0 0 24px;
+}
+
+.sidebar-label {
+  color: #b5c5db;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar nav a {
+  color: #d5dfed;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav .nav-active {
+  background: #254267;
+  color: white;
+}
+
+.sidebar a:focus-visible {
+  outline-color: white;
+}
+
+.course-info {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #40516a;
+}
+
+.course-info p {
+  font-size: 12px;
+}
+
+/* Main content */
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 36px;
+  max-width: 1600px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--secondary);
+  margin-bottom: 18px;
+}
+
+.page-title {
+  font-size: 30px;
+  margin: 0;
+}
+
+.subtitle {
+  color: var(--secondary);
+  margin: 8px 0 24px;
+}
+
+/* Summary cards */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.card p {
+  margin: 0 0 8px;
+  color: var(--secondary);
+}
+
+.card small {
+  color: var(--secondary);
+}
+
+.metric {
+  display: block;
+  font-size: 30px;
+  color: var(--blue);
+  margin: 4px 0;
+}
+
+/* Progress and next step */
+
+.highlight-grid {
+  display: grid;
+  grid-template-columns: 5fr 3fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.progress-card {
+  background: var(--blue);
+  color: white;
+  padding: 24px;
+  border-radius: 12px;
+}
+
+.progress-card h2 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+
+.progress-card p {
+  margin: 12px 0;
+}
+
+progress {
+  width: 100%;
+  height: 12px;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #dbeafe;
+  accent-color: var(--lime);
+}
+
+progress::-webkit-progress-bar {
+  background: #dbeafe;
+  border-radius: 10px;
+}
+
+progress::-webkit-progress-value {
+  background: var(--lime);
+  border-radius: 10px;
+}
+
+progress::-moz-progress-bar {
+  background: var(--lime);
+}
+
+.next-step-card {
+  background: #e8f9d6;
+  color: #365b13;
+  padding: 24px;
+  border-radius: 12px;
+}
+
+.next-step-card h3 {
+  margin: 8px 0;
+  font-size: 20px;
+}
+
+.action-button {
+  display: inline-block;
+  background: #365b13;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+/* Competencies */
+
+.section-title {
+  font-size: 20px;
+  margin: 24px 0 14px;
+}
+
+.competency-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.competency-grid h3 {
+  font-size: 17px;
+  margin: 8px 0;
+}
+
+.status {
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+/* Assessments */
+
+.assessment-card {
+  margin-top: 24px;
+}
+
+.assessment-card .section-title {
+  margin-top: 0;
+}
+
+.assessment-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.assessment-row:last-child {
+  border-bottom: none;
+}
+
+.assessment-row span {
+  color: var(--secondary);
+}
+
+footer {
+  color: var(--secondary);
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+  .summary-grid,
+  .competency-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .highlight-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .course-info {
+    display: none;
+  }
+
+  .main-content {
+    padding: 20px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 420px) {
+  .summary-grid,
+  .competency-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Competency records page */
+
+.record-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.record-summary > div {
+  padding: 18px;
+  border-radius: 10px;
+}
+
+.record-summary small {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.record-summary strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 4px;
+}
+
+.summary-blue {
+  background: #e7efff;
+  color: #10213d;
+}
+
+.summary-cyan {
+  background: #ddf6fa;
+  color: #155e75;
+}
+
+.summary-lime {
+  background: #e8f9d6;
+  color: #365b13;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.filters label:first-child {
+  flex: 1;
+  min-width: 180px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  background: white;
+  color: #10213d;
+  border: 1px solid #8291a5;
+  border-radius: 6px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+
+button {
+  cursor: pointer;
+}
+
+input:focus-visible,
+select:focus-visible,
+.table-wrapper:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.text-button {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-weight: bold;
+  padding: 10px;
+  min-height: 44px;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.records-table thead {
+  background: #e7efff;
+}
+
+.records-table th,
+.records-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.records-table tbody tr:hover {
+  background: #f5f8fc;
+}
+
+.table-title {
+  margin-top: 0;
+}
+
+.selected-record {
+  background: #e7efff;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 16px;
+}
+
+.selected-record h3 {
+  margin-top: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px;
+}
+
+.empty-state button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 700px) {
+  .record-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .filters label {
+    flex: 1;
+  }
+}
+
+/* Expandable competency details */
+
+.expanded-row > td {
+  padding: 0 12px 16px;
+  background: #ffffff;
+}
+
+.inline-details {
+  background: #e7efff;
+  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.inline-details h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.inline-details p {
+  margin: 6px 0;
+  color: #10213d;
+}
+
+.expanded-row:hover {
+  background: transparent;
+}
+
+/* Assessment opportunities */
+
+.assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.assessment-grid h2 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+
+.assessment-grid h3 {
+  font-size: 16px;
+  margin-top: 24px;
+}
+
+.opportunity {
+  background: #f5f8fc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.opportunity p {
+  margin: 6px 0;
+}
+
+.opportunity .opportunity-status {
+  color: #365b13;
+  font-weight: bold;
+}
+
+@media (max-width: 900px) {
+  .assessment-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Assessment navigation links */
+
+.assessment-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.assessment-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: #ffffff;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.assessment-link:hover {
+  background: #dbeafe;
+  text-decoration: underline;
+}
+
+.assessment-grid article:target {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  scroll-margin-top: 24px;
+}
+
+.assessment-selected {
+  outline: 3px solid #2563eb;
+  outline-offset: 4px;
+  background: #eff6ff;
+}
+
+/* Professor workspace */
+
+.professor-selection,
+.professor-roster {
+  margin-top: 24px;
+}
+
+.professor-selection {
+  scroll-margin-top: 24px;
+}
+
+.professor-selection label {
+  display: block;
+  font-weight: 600;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.professor-selection select {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #10213d;
+  font: inherit;
+}
+
+.professor-selection .inline-details {
+  margin-top: 16px;
+}
+
+.professor-roster .filters {
+  margin-top: 16px;
+}
+
+.student-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-progress progress {
+  width: 100px;
+  height: 12px;
+  accent-color: #2563eb;
+}
+
+.student-progress span {
+  min-width: 38px;
+  font-weight: 600;
+}
+
+/* Professor grading table */
+
+.standard-name {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.grade-select {
+  width: 100%;
+  min-width: 145px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #10213d;
+  font: inherit;
+}
+
+.grade-select.grade-modified {
+  border: 2px solid #b45309;
+  background: #fffbeb;
+}
+
+.modified-label,
+.saved-label {
+  display: block;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.modified-label {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.saved-label {
+  color: #52647c;
+}
+
+.grading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 20px;
+  margin-top: 20px;
+}
+
+.unsaved-status {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  color: #ffffff;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.secondary-button {
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  color: #10213d;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.text-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-message,
+.success-message {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.error-message {
+  background: #fef2f2;
+  border-left: 4px solid #b91c1c;
+  color: #991b1b;
+}
+
+.success-message {
+  background: #f0fdf4;
+  border-left: 4px solid #15803d;
+  color: #166534;
+}
+
+.success-message button {
+  display: block;
+  margin-top: 10px;
+}
+
+.confirmation-panel {
+  margin-top: 24px;
+  border: 2px solid #b45309;
+  background: #fffbeb;
+}
+
+.confirmation-panel h2 {
+  font-size: 20px;
+  margin-top: 0;
+}
+
+.confirmation-panel li {
+  margin-bottom: 8px;
+}
+
+.confirmation-panel .action-buttons {
+  margin-top: 20px;
+}
+
+/* Professor point-entry controls */
+
+.point-entry-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.point-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.point-entry label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #10213d;
+}
+
+.point-entry .grade-select {
+  width: 100%;
+  min-height: 44px;
+}
+
+.point-entry .grade-select[aria-invalid="true"] {
+  border: 2px solid #b91c1c;
+}
+
+.point-error {
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
 }
