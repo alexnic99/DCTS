@@ -5,11 +5,6 @@ import { Fragment, useState } from "react";
 import Link from "next/link";
 
 import {
-  assessments,
-  student,
-} from "../../data/mockData";
-
-import {
   getProgress,
   getRemaining,
   getStatus,
@@ -21,6 +16,7 @@ import {
 import {
   useResults,
   getStudentCompetencies,
+  useActiveDataset,
 } from "../../lib/results";
 
 export default function CompetenciesPage() {
@@ -29,6 +25,7 @@ export default function CompetenciesPage() {
   const [level, setLevel] = useState("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  const { student, assessments } = useActiveDataset();
   const results = useResults();
 
   const competencies = getStudentCompetencies(

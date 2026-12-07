@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useSyncExternalStore } from "react";
@@ -6,6 +5,11 @@ import { useSyncExternalStore } from "react";
 import {
   competencies,
   assessments,
+  student,
+  classStudents,
+  datasetBAssessments,
+  datasetBClassStudents,
+  datasetBStudent,
   type Competency,
   type CompetencyLevel,
 } from "../data/mockData";
@@ -18,7 +22,11 @@ export type PointResult = {
   points: number;
 };
 
+export type DatasetId = "A" | "B";
+
 const STORAGE_KEY = "dcts-point-results-v1";
+const STORAGE_KEY_B = "dcts-point-results-b-v1";
+const DATASET_KEY = "dcts-active-dataset-v1";
 
 const levels: CompetencyLevel[] = ["A", "B", "C"];
 
@@ -33,6 +41,23 @@ export const initialPointResults: PointResult[] = [
   {
     studentId: "ST003",
     assessmentId: "A04",
+    competencyId: "S05",
+    level: "C",
+    points: 1,
+  },
+];
+
+const initialPointResultsB: PointResult[] = [
+  {
+    studentId: "ST007",
+    assessmentId: "A03",
+    competencyId: "S02",
+    level: "B",
+    points: 1,
+  },
+  {
+    studentId: "ST007",
+    assessmentId: "A03",
     competencyId: "S05",
     level: "C",
     points: 1,
@@ -65,12 +90,68 @@ const historicalPoints = {
   },
 };
 
+const historicalPointsB = {
+  ST005: {
+    A: [3, 2, 2, 2, 2, 3],
+    B: [3, 3, 3, 3, 3, 3],
+    C: [3, 3, 3, 3, 3, 3],
+  },
+  ST006: {
+    A: [3, 3, 3, 3, 3, 3],
+    B: [3, 3, 3, 3, 3, 3],
+    C: [3, 3, 3, 3, 3, 2],
+  },
+  ST007: {
+    A: [2, 1, 1, 1, 1, 2],
+    B: [2, 1, 2, 2, 2, 2],
+    C: [3, 3, 3, 3, 2, 3],
+  },
+  ST008: {
+    A: [3, 2, 1, 2, 1, 3],
+    B: [3, 3, 2, 3, 3, 3],
+    C: [3, 3, 3, 3, 3, 3],
+  },
+};
+
+const datasets = {
+  A: {
+    student,
+    classStudents,
+    assessments,
+    initialResults: initialPointResults,
+    historical: historicalPoints,
+    storageKey: STORAGE_KEY,
+  },
+  B: {
+    student: datasetBStudent,
+    classStudents: datasetBClassStudents,
+    assessments: datasetBAssessments,
+    initialResults: initialPointResultsB,
+    historical: historicalPointsB,
+    storageKey: STORAGE_KEY_B,
+  },
+};
+
+function getDatasetId(): DatasetId {
+  if (typeof window === "undefined") {
+    return "A";
+  }
+
+  return window.localStorage.getItem(DATASET_KEY) === "B"
+    ? "B"
+    : "A";
+}
+
+function getActiveDataset() {
+  return datasets[getDatasetId()];
+}
+
 export function getAvailablePoints(
   assessmentId: string,
   competencyId: string,
   level: CompetencyLevel
 ): number {
-  const assessment = assessments.find(
+  const assessment = getActiveDataset().assessments.find(
     (a) => a.id === assessmentId
   );
 
@@ -95,6 +176,7 @@ export function getResultKey(
 export function validateResult(
   result: PointResult
 ): boolean {
+  const dataset = getActiveDataset();
   const maximum = getAvailablePoints(
     result.assessmentId,
     result.competencyId,
@@ -103,7 +185,7 @@ export function validateResult(
 
   return (
     Object.prototype.hasOwnProperty.call(
-      historicalPoints,
+      dataset.historical,
       result.studentId
     ) &&
     levels.includes(result.level) &&
@@ -118,6 +200,7 @@ export function validateResult(
 
 let cachedResults = initialPointResults;
 let cachedStorage: string | null | undefined;
+let cachedDataset: DatasetId | undefined;
 
 const listeners = new Set<() => void>();
 
@@ -126,16 +209,22 @@ function getSnapshot(): PointResult[] {
     return initialPointResults;
   }
 
+  const dataset = getActiveDataset();
+
   try {
     const stored = window.localStorage.getItem(
-      STORAGE_KEY
+      dataset.storageKey
     );
 
-    if (stored !== cachedStorage) {
+    if (
+      stored !== cachedStorage ||
+      cachedDataset !== getDatasetId()
+    ) {
       cachedStorage = stored;
+      cachedDataset = getDatasetId();
 
       if (stored === null) {
-        cachedResults = initialPointResults;
+        cachedResults = dataset.initialResults;
       } else {
         const parsed = JSON.parse(stored);
 
@@ -153,12 +242,12 @@ function getSnapshot(): PointResult[] {
         ) {
           cachedResults = parsed;
         } else {
-          cachedResults = initialPointResults;
+          cachedResults = dataset.initialResults;
         }
       }
     }
   } catch {
-    cachedResults = initialPointResults;
+    cachedResults = dataset.initialResults;
   }
 
   return cachedResults;
@@ -166,6 +255,14 @@ function getSnapshot(): PointResult[] {
 
 function getServerSnapshot(): PointResult[] {
   return initialPointResults;
+}
+
+function getDatasetSnapshot(): DatasetId {
+  return getDatasetId();
+}
+
+function getServerDatasetSnapshot(): DatasetId {
+  return "A";
 }
 
 function notifyListeners() {
@@ -178,6 +275,8 @@ function subscribe(listener: () => void) {
   function handleStorage(event: StorageEvent) {
     if (
       event.key === STORAGE_KEY ||
+      event.key === STORAGE_KEY_B ||
+      event.key === DATASET_KEY ||
       event.key === null
     ) {
       listener();
@@ -207,6 +306,25 @@ export function useResults(): PointResult[] {
   );
 }
 
+export function useActiveDataset() {
+  const id = useSyncExternalStore(
+    subscribe,
+    getDatasetSnapshot,
+    getServerDatasetSnapshot
+  );
+
+  return datasets[id];
+}
+
+export function setActiveDataset(
+  id: DatasetId
+): void {
+  window.localStorage.setItem(DATASET_KEY, id);
+  cachedStorage = undefined;
+  cachedDataset = undefined;
+  notifyListeners();
+}
+
 // Replace the complete saved result collection.
 // Used for saving and undoing changes.
 
@@ -228,14 +346,16 @@ export function saveResults(
   }
 
   const serialized = JSON.stringify(results);
+  const dataset = getActiveDataset();
 
   window.localStorage.setItem(
-    STORAGE_KEY,
+    dataset.storageKey,
     serialized
   );
 
   cachedStorage = serialized;
   cachedResults = results;
+  cachedDataset = getDatasetId();
 
   notifyListeners();
 }
@@ -270,6 +390,9 @@ export function getStudentCompetencies(
   const history =
     historicalPoints[
       studentId as keyof typeof historicalPoints
+    ] ??
+    historicalPointsB[
+      studentId as keyof typeof historicalPointsB
     ];
 
   return competencies.map((competency, index) => {
@@ -307,5 +430,5 @@ export function getStudentCompetencies(
 // Restore the original fictional evaluation data.
 
 export function resetResults(): void {
-  saveResults([...initialPointResults]);
+  saveResults([...getActiveDataset().initialResults]);
 }

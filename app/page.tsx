@@ -1,8 +1,6 @@
 
 "use client";
 
-import { assessments, student } from "../data/mockData";
-
 import {
   getProgress,
   getStatus,
@@ -15,9 +13,11 @@ import {
 import {
   useResults,
   getStudentCompetencies,
+  useActiveDataset,
 } from "../lib/results";
 
 export default function Home() {
+  const { student, assessments } = useActiveDataset();
   const results = useResults();
 
   const competencies = getStudentCompetencies(

@@ -200,3 +200,74 @@ export const gradingThresholds = [
   { grade: "C", A: 0, B: 0, C: 6 },
   { grade: "D", A: 0, B: 0, C: 5 },
 ] as const;
+
+export const datasetBStudent = {
+  id: "ST005",
+  name: "Demo Student 5",
+  course: "DIGT 4103",
+  standing: "B+",
+};
+
+export const datasetBClassStudents = [
+  {
+    id: "ST005",
+    name: "Demo Student 5",
+    standing: "B+",
+    completed: 14,
+    required: 18,
+  },
+  {
+    id: "ST006",
+    name: "Demo Student 6",
+    standing: "A",
+    completed: 18,
+    required: 18,
+  },
+  {
+    id: "ST007",
+    name: "Demo Student 7",
+    standing: "C",
+    completed: 8,
+    required: 18,
+  },
+  {
+    id: "ST008",
+    name: "Demo Student 8",
+    standing: "B",
+    completed: 12,
+    required: 18,
+  },
+];
+
+export const datasetBAssessments: Assessment[] = [
+  {
+    id: "A03",
+    name: "Assignment 3",
+    standards: ["S02", "S05"],
+    allocations: [
+      {
+        competencyId: "S02",
+        points: { A: 1, B: 1, C: 1 },
+      },
+      {
+        competencyId: "S05",
+        points: { A: 2, B: 1, C: 1 },
+      },
+    ],
+  },
+  {
+    id: "PORT",
+    name: "Final portfolio",
+    standards: ["S03", "S04"],
+    allocations: [
+      {
+        competencyId: "S03",
+        points: { A: 2, B: 1, C: 1 },
+      },
+      {
+        competencyId: "S04",
+        points: { A: 1, B: 1, C: 1 },
+      },
+    ],
+  },
+];

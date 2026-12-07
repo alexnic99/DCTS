@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import {
-  classStudents,
-  assessments,
   competencies,
   type CompetencyLevel,
 } from "../../data/mockData";
@@ -23,6 +21,7 @@ import {
   validateResult,
   getResultKey,
   saveResults as persistResults,
+  useActiveDataset,
   type PointResult,
 } from "../../lib/results";
 
@@ -36,6 +35,7 @@ export default function ProfessorPage() {
   const [selectedAssessment, setSelectedAssessment] =
     useState("");
 
+  const { classStudents, assessments } = useActiveDataset();
   const savedResults = useResults();
 
   const [draft, setDraft] = useState<DraftResults>({});
