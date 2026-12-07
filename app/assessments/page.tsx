@@ -5,11 +5,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import {
-  assessments,
-  student,
-} from "../../data/mockData";
-
-import {
   getRemaining,
   getHighestLevel,
   getPoints,
@@ -19,11 +14,13 @@ import {
   useResults,
   getStudentCompetencies,
   getAvailablePoints,
+  useActiveDataset,
 } from "../../lib/results";
 
 export default function AssessmentsPage() {
   const [selectedAssessment, setSelectedAssessment] = useState("");
 
+  const { student, assessments } = useActiveDataset();
   const results = useResults();
 
   const competencies = getStudentCompetencies(
