@@ -47,7 +47,7 @@ export default function ProfessorPage() {
     useState(false);
 
   const [confirmation, setConfirmation] =
-    useState<"replace" | "discard" | null>(null);
+    useState<"review" | "discard" | null>(null);
 
   const [previousResults, setPreviousResults] =
     useState<PointResult[] | null>(null);
@@ -200,10 +200,6 @@ export default function ProfessorPage() {
   );
 
   const hasChanges = changes.length > 0;
-
-  const replacements = changes.filter(
-    (c) => c.oldPoints !== ""
-  );
 
   // Protect unsaved entries when refreshing
   // or closing the browser.
@@ -370,16 +366,98 @@ export default function ProfessorPage() {
   }
 
   function requestSave() {
-    if (!hasChanges) return;
-
-    if (!validateChanges()) return;
-
-    if (replacements.length > 0) {
-      setConfirmation("replace");
+    if (!hasChanges) {
       return;
     }
 
-    saveResults();
+    if (!validateChanges()) {
+      return;
+    }
+
+    setConfirmation("review");
+  }
+
+  function handleBulkUpload(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = event.target.files;
+
+    if (!files || files.length === 0) {
+      return;
+    }
+
+    if (!assessment) {
+      return;
+    }
+
+    const file = files[0];
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      const text = String(reader.result);
+      const lines = text.split("\n");
+      const nextDraft = { ...draft };
+      let count = 0;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+
+        if (line === "") {
+          continue;
+        }
+
+        const parts = line.split(",");
+
+        if (parts.length < 4) {
+          continue;
+        }
+
+        const studentId = parts[0].trim();
+        const competencyId = parts[1].trim();
+        const level = parts[2]
+          .trim()
+          .toUpperCase() as CompetencyLevel;
+        const points = Number(parts[3].trim());
+
+        if (studentId.toLowerCase() === "studentid") {
+          continue;
+        }
+
+        const result: PointResult = {
+          studentId: studentId,
+          assessmentId: selectedAssessment,
+          competencyId: competencyId,
+          level: level,
+          points: points,
+        };
+
+        if (!validateResult(result)) {
+          continue;
+        }
+
+        const key = getKey(
+          studentId,
+          competencyId,
+          level
+        );
+        nextDraft[key] = String(points);
+        count = count + 1;
+      }
+
+      setDraft(nextDraft);
+
+      if (count === 0) {
+        setError("No valid rows found in the CSV.");
+        setMessage("");
+      } else {
+        setError("");
+        setMessage(count + " results loaded from CSV.");
+      }
+
+      event.target.value = "";
+    };
+
+    reader.readAsText(file);
   }
 
   function saveResults() {
@@ -605,6 +683,17 @@ export default function ProfessorPage() {
                 has been recorded. Enter 0 if no
                 point was earned.
               </p>
+
+              <p>
+                Upload a CSV file with
+                studentId,competencyId,level,points
+              </p>
+              <input
+                type="file"
+                accept=".csv"
+                disabled={confirmation !== null}
+                onChange={handleBulkUpload}
+              />
             </div>
           )}
         </section>
@@ -962,37 +1051,47 @@ export default function ProfessorPage() {
             aria-labelledby="confirmation-title"
           >
             <h2 id="confirmation-title">
-              {confirmation === "replace"
-                ? "Replace existing results?"
+              {confirmation === "review"
+                ? "Review changes before saving"
                 : "Discard unsaved changes?"}
             </h2>
 
-            {confirmation === "replace" ? (
-              <>
+            {confirmation === "review" ? (
+              <div>
                 <p>
-                  The following recorded results
-                  will be changed:
+                  These are the changes that will be
+                  saved:
                 </p>
-
                 <ul>
-                  {replacements.map((c) => (
-                    <li
-                      key={getKey(
-                        c.studentId,
-                        c.competencyId,
-                        c.level
-                      )}
-                    >
-                      {c.studentName} —{" "}
-                      {c.competencyId}, level {c.level}:{" "}
-                      {c.oldPoints} →{" "}
-                      {c.newPoints === ""
-                        ? "Not entered"
-                        : c.newPoints}
-                    </li>
-                  ))}
+                  {changes.map((c) => {
+                    let oldValue = c.oldPoints;
+                    let newValue = c.newPoints;
+
+                    if (oldValue === "") {
+                      oldValue = "Not entered";
+                    }
+
+                    if (newValue === "") {
+                      newValue = "Not entered";
+                    }
+
+                    return (
+                      <li
+                        key={getKey(
+                          c.studentId,
+                          c.competencyId,
+                          c.level
+                        )}
+                      >
+                        {c.studentName} -{" "}
+                        {c.competencyId}, level{" "}
+                        {c.level}: {oldValue} to{" "}
+                        {newValue}
+                      </li>
+                    );
+                  })}
                 </ul>
-              </>
+              </div>
             ) : (
               <p>
                 Your {changes.length} unsaved{" "}
@@ -1015,12 +1114,12 @@ export default function ProfessorPage() {
               <button
                 className="primary-button"
                 onClick={
-                  confirmation === "replace"
+                  confirmation === "review"
                     ? saveResults
                     : discardChanges
                 }
               >
-                {confirmation === "replace"
+                {confirmation === "review"
                   ? "Confirm and save"
                   : "Confirm discard"}
               </button>
