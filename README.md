@@ -1,4 +1,3 @@
-
 # DIGT Competency Tracking System (DCTS)
 
 ## Project Overview
@@ -16,7 +15,7 @@ The DIGT Competency Tracking System (DCTS) is a web-based application designed t
 
 ## Prototype Version
 
-v0.1.0 — Checkpoint 2 Interactive Prototype
+Final Interactive Prototype — December 2026
 
 ## Features
 
@@ -48,7 +47,7 @@ v0.1.0 — Checkpoint 2 Interactive Prototype
 - Automatic competency and standing calculations.
 - Synchronization between student and professor views.
 - Local browser storage.
-- Fictional demonstration data.
+- Two independent fictional demonstration datasets.
 
 ## Technology Stack
 
@@ -58,6 +57,7 @@ v0.1.0 — Checkpoint 2 Interactive Prototype
 - CSS
 - Browser localStorage
 - ESLint
+- Playwright
 
 ## Installation and Setup
 
@@ -71,6 +71,7 @@ v0.1.0 — Checkpoint 2 Interactive Prototype
 Open a terminal and run:
 
     git clone https://github.com/alexnic99/DCTS.git
+    cd DCTS
 
 ### Install Dependencies
 
@@ -115,13 +116,45 @@ Open http://localhost:3000 in your browser.
     ├── lib/
     │   ├── grading.ts
     │   └── results.ts
+    ├── tests/
+    │   └── dcts.spec.ts
+    ├── playwright.config.ts
     ├── package.json
     ├── package-lock.json
     └── README.md
 
+## Demonstration Datasets
+
+The prototype contains two independent fictional datasets.
+
+| Dataset | Student | Initial A-level Progress |
+|---|---|---|
+| A | Demo Student 1 (ST001) | 12/18 (67%) |
+| B | Demo Student 5 (ST005) | 14/18 (78%) |
+
+Dataset A is the default dataset. Saved results are stored independently for each dataset.
+
+### Selecting and Resetting Datasets
+
+To select and reset Dataset A, enter the following commands in the browser developer console:
+
+```javascript
+localStorage.setItem("dcts-active-dataset-v1", "A");
+localStorage.removeItem("dcts-point-results-v1");
+location.reload();
+```
+
+To select and reset Dataset B, enter:
+
+```javascript
+localStorage.setItem("dcts-active-dataset-v1", "B");
+localStorage.removeItem("dcts-point-results-b-v1");
+location.reload();
+```
+
 ## Demonstration Scenario
 
-The student workspace displays Demo Student 1 (ST001).
+With Dataset A selected and reset, the student workspace displays Demo Student 1 (ST001).
 
 The initial demonstration state contains:
 
@@ -133,17 +166,27 @@ The initial demonstration state contains:
 - Six remaining A-level demonstrations
 - Two upcoming assessments
 
-### Recording Assessment Results
+## Functional Verification
 
-1. Open the professor workspace.
-2. Select Assignment 4.
-3. Search for Demo Student 1 (ST001).
-4. Enter 1 A-level point for S02 Prototyping.
-5. Enter 0 A-level points for S05 Interaction design.
-6. Leave the remaining entries unchanged.
-7. Select Save results.
-8. Return to the student workspace.
+Automated functional verification was conducted using Playwright across Chromium and Firefox.
 
-The expected updated A-level progress is 13 of 18
-demonstrations (72%), with S02 Prototyping achieved
-at the A level.
+### Reproducing the Tests
+
+From the project root, install the required dependencies and browsers:
+
+    npm ci
+    npx playwright install chromium firefox
+
+Run the automated tests:
+
+    npx playwright test --project=chromium --project=firefox
+
+View the generated HTML report:
+
+    npx playwright show-report
+
+The automated tests are located in `tests/dcts.spec.ts`, with configuration in `playwright.config.ts`.
+
+### Verification Evidence
+
+The submitted verification folder contains the interactive Playwright HTML report, including individual test results, execution steps, durations and supporting screenshots.
